@@ -54,6 +54,8 @@ $article->setTranslations('title', [
 
 Usa `isTranslatable('title')` para comprobar los campos configurados en el modelo y `hasTranslated('title', 'fr')` para saber si el campo tiene un valor. `forgetTranslation('fr')` elimina la fila del francés y `forgetAllTranslations()` elimina todas las filas del modelo.
 
+Leer una traducción ausente o comprobarla con `hasTranslated()` no crea una fila de traducción, aunque guardes el modelo después.
+
 Eloquent guarda el modelo y sus traducciones en una transacción de base de datos. Si un observador cancela el guardado, la operación devuelve `false` y revierte los cambios. Una excepción también revierte los cambios y se propaga al llamador.
 
 `replicate()` y `replicateQuietly()` crean una copia sin traducciones. El modelo original conserva sus traducciones. Para agregar traducciones a la copia, llama a `setTranslation()` o `setTranslations()` en ella y luego a `save()`.
