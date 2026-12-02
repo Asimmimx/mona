@@ -82,3 +82,5 @@ $articles = Article::query()
 `LaravelLang\Models\Events` 名前空間には `TranslationHasBeenSetEvent`、`TranslationHasBeenForgetEvent`、`AllTranslationsHasBeenForgetEvent` が含まれます。設定時のイベントにはモデル、カラム、任意のロケールエイリアス、変更前の値、変更後の値が含まれます。イベントは、後続の保存より前に、属性への代入時に発生します。 `TranslationHasBeenForgetEvent` は、翻訳が正常に削除された場合にのみ発生します。Eloquent の `deleting` リスナーが `false` を返すと、行は残り、このイベントは発生しません。
 
 検出されたすべてのモデルのヘルパーを再生成するには `php artisan lang:models-helper` を実行します。既定の出力ディレクトリは `vendor/_laravel_lang` で、`localization_models.helpers` で設定できます。
+
+一括で再生成する際は、設定されたディレクトリの直下にある、名前が `_ide_helper_models_*.php` に一致する通常ファイルだけを先に削除します。そのディレクトリがシンボリックリンクの場合、コマンドはエラーで終了します。

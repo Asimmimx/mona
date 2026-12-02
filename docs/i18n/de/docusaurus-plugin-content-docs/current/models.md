@@ -82,3 +82,5 @@ Modelle laden die Relation `translations()` vorab. `orWhereTranslation()` und `o
 Der Namespace `LaravelLang\Models\Events` enthält `TranslationHasBeenSetEvent`, `TranslationHasBeenForgetEvent` und `AllTranslationsHasBeenForgetEvent`. Das Set-Ereignis enthält das Modell, die Spalte, einen optionalen Locale-Alias, den alten Wert und den neuen Wert. Es wird beim Zuweisen des Attributs vor dem anschließenden Speichern ausgelöst. `TranslationHasBeenForgetEvent` wird nur ausgelöst, wenn die Übersetzung erfolgreich gelöscht wurde. Gibt ein Eloquent-Listener für `deleting` den Wert `false` zurück, bleibt der Datensatz erhalten und das Ereignis wird übersprungen.
 
 Führe `php artisan lang:models-helper` aus, um die Helper für alle erkannten Modelle neu zu generieren. Ihr Standardverzeichnis ist `vendor/_laravel_lang`. Es wird von `localization_models.helpers` gesteuert.
+
+Bei einer vollständigen Neugenerierung löscht der Befehl zuerst nur reguläre Dateien, deren Namen dem Muster `_ide_helper_models_*.php` entsprechen und die direkt im konfigurierten Verzeichnis liegen. Ist dieses Verzeichnis ein symbolischer Link, bricht der Befehl mit einem Fehler ab.

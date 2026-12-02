@@ -82,3 +82,5 @@ $articles = Article::query()
 Именски простор `LaravelLang\Models\Events` садржи `TranslationHasBeenSetEvent`, `TranslationHasBeenForgetEvent` и `AllTranslationsHasBeenForgetEvent`. Догађај постављања садржи модел, колону, опциони алијас локала, стару и нову вредност. Окида се при додели вредности атрибуту, пре каснијег чувања. `TranslationHasBeenForgetEvent` се окида само након успешног брисања превода. Ако Eloquent обрађивач за `deleting` врати `false`, ред остаје у бази и догађај се не окида.
 
 Покрените `php artisan lang:models-helper` да поново генеришете помоћне датотеке за све пронађене моделе. Њихов подразумевани директоријум је `vendor/_laravel_lang` и подешава се преко `localization_models.helpers`.
+
+При потпуном поновном генерисању команда прво брише само обичне датотеке чији назив одговара обрасцу `_ide_helper_models_*.php` и које се налазе непосредно у подешеном директоријуму. Ако је тај директоријум симболичка веза, команда се завршава грешком.
