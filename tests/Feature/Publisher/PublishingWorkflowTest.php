@@ -45,8 +45,8 @@ afterEach(function (): void {
 
 test('publishes the Russian validation summary', function (): void {
     $source  = dirname(__DIR__, 3) . '/src';
-    $lang    = base_path('vendor/laravel-lang/lang');
-    $library = base_path('vendor/laravel-lang/library/locales/ru');
+    $lang    = installPublisherPackage('laravel-lang/lang');
+    $library = installPublisherPackage('laravel-lang/library') . '/locales/ru';
 
     File::copyDirectory("$source/Lang/source/framework", "$lang/source/framework");
     File::copy("$source/Lang/laravel_lang.json", "$lang/laravel_lang.json");
@@ -912,6 +912,50 @@ test('publishes valid entries alongside a non-object plugin entry', function ():
     expect(File::getRequire(lang_path('fr/messages.php')))->toBe(['greeting' => 'Bonjour']);
 });
 
+test('discovers only manifests in their registered Composer package directories', function (): void {
+    $custom       = base_path('vendor/custom/language-pack');
+    $registered   = base_path('vendor/tests/registered');
+    $unregistered = base_path('vendor/tests/unregistered');
+    $different    = base_path('vendor/tests/different');
+    $installed    = base_path('installed/different');
+
+    writePublisherFiles([
+        "$custom/laravel_lang.json"       => ['plugins' => []],
+        "$registered/laravel_lang.json"   => ['plugins' => []],
+        "$unregistered/laravel_lang.json" => ['plugins' => []],
+        "$different/laravel_lang.json"    => ['plugins' => []],
+        "$installed/laravel_lang.json"    => ['plugins' => []],
+    ]);
+    $customName = PHP_OS_FAMILY === 'Windows' && is_dir(base_path('vendor/custom/LANGUAGE-PACK'))
+        ? 'LANGUAGE-PACK'
+        : 'language-pack';
+
+    registerPublisherPackage('tests/custom', base_path("vendor/custom/./$customName"));
+    registerPublisherPackage('tests/registered', $registered);
+    registerPublisherPackage('tests/different', $installed);
+
+    $directories = array_keys(app(PluginCollector::class)->find());
+
+    expect(array_map(realpath(...), $directories))->toBe([realpath($installed), realpath($custom), realpath($registered)]);
+});
+
+test('discovers a registered package only through its recorded directory', function (): void {
+    $package = base_path('vendor/tests/registered');
+    $alias   = base_path('vendor/tests/alias');
+
+    writePublisherFiles(["$package/laravel_lang.json" => ['plugins' => []]]);
+    registerPublisherPackage('tests/registered', $package);
+    linkPublisherDirectory($alias, $package);
+
+    try {
+        $directories = array_keys(app(PluginCollector::class)->find());
+
+        expect(array_map(basename(...), $directories))->toBe(['registered']);
+    } finally {
+        unlinkPublisherDirectory($alias);
+    }
+});
+
 test('ignores manifests from packages Composer does not list as installed', function (): void {
     $directory = base_path('vendor/tests/uninstalled');
 
@@ -926,6 +970,29 @@ test('ignores manifests from packages Composer does not list as installed', func
 
     expect(lang_path('sv/uninstalled.php'))->not->toBeFile();
 });
+
+test('rejects linked manifests in installed packages', function (bool $dangling): void {
+    $package  = installPublisherPackage('tests/linked-manifest');
+    $manifest = "$package/laravel_lang.json";
+    $target   = base_path('external-manifest.json');
+
+    File::ensureDirectoryExists($package);
+
+    if (! $dangling) {
+        writePublisherFiles([$target => ['plugins' => []]]);
+    }
+
+    if (! @symlink($target, $manifest)) {
+        test()->markTestSkipped('Creating file symlinks is unavailable on this system.');
+    }
+
+    try {
+        expect(fn () => artisan('lang:add', ['locales' => ['sv']])->run())
+            ->toThrow(InvalidTranslationPathException::class);
+    } finally {
+        unlink($manifest);
+    }
+})->with(['existing target' => false, 'dangling target' => true]);
 
 test('updates translations from project manifests based on the root project and force configuration', function (
     array $requirements,
@@ -1371,16 +1438,30 @@ function writePublisherPackage(string $package, array $requirements, array $targ
     }
 }
 
-function installPublisherPackage(string $package): string
+function registerPublisherPackage(string $package, string $path): void
 {
-    $directory = base_path("vendor/$package");
     $test      = test();
     $installed = $test->publisherComposerData;
 
-    $installed['versions'][$package] = ['install_path' => $directory];
-    $test->publisherComposerData     = $installed;
+    $installed['versions'][$package] = [
+        'pretty_version'  => '1.0.0',
+        'version'         => '1.0.0.0',
+        'type'            => 'library',
+        'install_path'    => $path,
+        'aliases'         => [],
+        'dev_requirement' => true,
+    ];
+
+    $test->publisherComposerData = $installed;
 
     InstalledVersions::reload($installed);
+}
+
+function installPublisherPackage(string $package): string
+{
+    $directory = base_path("vendor/$package");
+
+    registerPublisherPackage($package, $directory);
 
     return $directory;
 }
