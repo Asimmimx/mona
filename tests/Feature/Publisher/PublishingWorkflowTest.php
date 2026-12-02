@@ -480,6 +480,30 @@ describe('removing locales', function (): void {
     });
 });
 
+test('adds translations and the shared dictionary from Composer install paths', function (): void {
+    $package   = base_path('dependencies/translations');
+    $library   = base_path('packages/shared-translations');
+    $installed = $this->publisherComposerData;
+
+    $installed['versions']['tests/translations']   = ['install_path' => $package];
+    $installed['versions']['laravel-lang/library'] = ['install_path' => $library];
+    InstalledVersions::reload($installed);
+
+    writePublisherFiles([
+        "$package/laravel_lang.json" => ['plugins' => [['files' => [
+            ['source' => 'messages.json', 'target' => '{locale}.json'],
+        ]]]],
+        "$package/source/messages.json"    => ['Hello' => 'Hello', 'Goodbye' => 'Goodbye'],
+        "$package/locales/sv/default.json" => ['Hello' => 'Hej'],
+        "$library/locales/sv/default.json" => ['Goodbye' => 'Hej då'],
+    ]);
+
+    artisan('lang:add', ['locales' => ['sv']])->assertSuccessful()->run();
+
+    expect(lang_path('sv.json'))->toBeFile()
+        ->and(File::json(lang_path('sv.json')))->toEqual(['Hello' => 'Hej', 'Goodbye' => 'Hej då']);
+});
+
 describe('updating locales from installed manifests', function (): void {
     beforeEach(function (): void {
         writePublisherPackage('tests/compatible', ['vendor' => 'composer/semver', 'version' => '^3.6'], [
