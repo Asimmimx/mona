@@ -52,7 +52,7 @@ $article->setTranslations('title', [
 ])->save();
 ```
 
-Use `translatable()` to list the configured fields, `isTranslatable('title')` to check one field, and `hasTranslated('title', 'fr')` to check for a filled value. `forgetTranslation('fr')` deletes the French row, and `forgetAllTranslations()` deletes all rows for the model. Both deletion methods take effect immediately.
+Use `translatable()` to list the configured fields, `isTranslatable('title')` to check one field, and `hasTranslated('title', 'fr')` to check for a filled value. `forgetTranslation('fr')` deletes the French row, and `forgetAllTranslations()` deletes all rows for the model. Both methods attempt deletion immediately.
 
 Reading a missing translation or checking it with `hasTranslated()` does not create a translation row, even if you save the model afterward.
 
@@ -81,6 +81,6 @@ $articles = Article::query()
 
 ## Observe changes and refresh IDE helpers
 
-The `LaravelLang\Models\Events` namespace contains `TranslationHasBeenSetEvent`, `TranslationHasBeenForgetEvent`, and `AllTranslationsHasBeenForgetEvent`. The set event contains the model, column, optional locale alias, old value, and new value. It fires during attribute assignment before the subsequent save. The forget events fire after deletion and carry the model, plus the locale alias for a single-locale deletion.
+The `LaravelLang\Models\Events` namespace contains `TranslationHasBeenSetEvent`, `TranslationHasBeenForgetEvent`, and `AllTranslationsHasBeenForgetEvent`. The set event contains the model, column, optional locale alias, old value, and new value. It fires during attribute assignment before the subsequent save. `TranslationHasBeenForgetEvent` fires only after a successful deletion and carries the model and locale alias. If an Eloquent `deleting` listener returns `false`, the row remains and the event is skipped. `AllTranslationsHasBeenForgetEvent` fires after bulk deletion and carries the model.
 
 Run `php artisan lang:models-helper` to rebuild helpers for all discovered models, or `php artisan lang:models-helper 'App\Models\Article'` to refresh one. The full rebuild clears the configured helper directory first. Its default is `vendor/_laravel_lang`, controlled by `localization_models.helpers`.
