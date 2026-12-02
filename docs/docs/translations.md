@@ -23,7 +23,7 @@ php artisan lang:update
 
 `lang:update` takes no locale arguments. It refreshes every [installed locale](./locales.md#find-supported-and-installed-locales). If the locale only has a vendor PHP translation directory, use `lang:add` to create its application directory.
 
-Translation packs declare supported packages, versions, and target files in [plugin manifests](./plugins.md). The Publisher combines shared and package dictionaries, then merges their translations into each target file. It keeps unrelated keys and replaces matching keys, including numeric keys such as `404` in `http-statuses.php`. When a phrase is missing from the dictionaries, the Publisher writes the source phrase. Keep custom overrides in separate translation files or [skip](./configure.md#skip-files-and-force-integrations) the generated targets that you maintain yourself.
+Translation packs declare supported packages, versions, and target files in [plugin manifests](./plugins.md). The Publisher combines shared and package dictionaries, then merges their translations into each target file. It keeps unrelated keys and replaces matching keys, including numeric keys such as `404` in `http-statuses.php`. If the source changes the value of a PHP key from a string to an array or vice versa, the Publisher replaces the existing value in full. When a phrase is missing from the dictionaries, the Publisher writes the source phrase. Keep custom overrides in separate translation files or [skip](./configure.md#skip-files-and-force-integrations) the generated targets that you maintain yourself.
 
 When the Publisher updates a nested JSON object, it keeps properties that are absent from the update. For example, updating `open` inside `menu` leaves a custom `tooltip` in place.
 

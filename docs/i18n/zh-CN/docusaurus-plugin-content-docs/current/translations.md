@@ -29,7 +29,7 @@ php artisan lang:update
 
 Publisher 从应用当前及回退语言区域、翻译目录根下的文件或目录，以及 `lang/vendor/<package>/` 下的 JSON 文件中发现语言区域。仅有第三方包的 PHP 翻译目录时，该语言区域不会被识别为已安装。对它运行 `lang:add`，可创建对应的应用目录。
 
-翻译包在[插件清单](./plugins.md)中声明支持的包、版本和目标文件。Publisher 将共享词典和翻译包词典合并后，把译文合并到各个目标文件。它保留无关的键，并替换匹配的键（包括数字键）。如果词典中缺少某个短语，Publisher 会写入源短语。请将自定义覆盖项保存在单独的翻译文件中，或[跳过](./configure.md#skip-files-and-force-integrations)自行维护的生成目标。
+翻译包在[插件清单](./plugins.md)中声明支持的包、版本和目标文件。Publisher 将共享词典和翻译包词典合并后，把译文合并到各个目标文件。它保留无关的键，并替换匹配的键（包括数字键）。如果源文件中某个 PHP 键的值从字符串变为数组，或从数组变为字符串，Publisher 会完整替换该键的现有值。如果词典中缺少某个短语，Publisher 会写入源短语。请将自定义覆盖项保存在单独的翻译文件中，或[跳过](./configure.md#skip-files-and-force-integrations)自行维护的生成目标。
 
 更新嵌套的 JSON 对象时，Publisher 会保留更新中未包含的属性。例如，更新 `menu` 中的 `open` 时，会保留自定义的 `tooltip`。
 
